@@ -1,0 +1,19 @@
+meta {
+  name: Create Record Forbidden Personal Category
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/record
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "user_id": 2,
+    "category_id": 2,
+    "amount": 50
+  }
+}

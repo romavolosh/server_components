@@ -1,0 +1,21 @@
+meta {
+  name: Create Category
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/category
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "Transport"
+  }
+}
