@@ -1,29 +1,75 @@
 services:
-  db:
+  user-db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_USER: expense
-      POSTGRES_PASSWORD: expense
-      POSTGRES_DB: expense
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: user
+      POSTGRES_DB: users
     ports:
       - "5432:5432"
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - user_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U expense -d expense"]
+      test: ["CMD-SHELL", "pg_isready -U user -d users"]
       interval: 5s
       timeout: 5s
       retries: 10
 
-  web:
-    build: .
+  expense-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: expense
+      POSTGRES_PASSWORD: expense
+      POSTGRES_DB: expenses
+    ports:
+      - "5433:5432"
+    volumes:
+      - expense_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U expense -d expenses"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  user-service:
+    build:
+      context: .
+      dockerfile: services/user_service/Dockerfile
+    ports:
+      - "8081:8081"
+      - "50051:50051"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://user:user@user-db:5432/users
+      JWT_SECRET_KEY: dev-secret-change-me
+      GRPC_PORT: "50051"
+    depends_on:
+      user-db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/healthz/live')",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  expense-service:
+    build:
+      context: .
+      dockerfile: services/expense_service/Dockerfile
     ports:
       - "8080:8080"
     environment:
-      DATABASE_URL: postgresql+psycopg2://expense:expense@db:5432/expense
-      JWT_SECRET_KEY: dev-secret-change-me
+      DATABASE_URL: postgresql+psycopg2://expense:expense@expense-db:5432/expenses
+      USER_GRPC_URL: user-service:50051
     depends_on:
-      db:
+      expense-db:
+        condition: service_healthy
+      user-service:
         condition: service_healthy
     healthcheck:
       test:
@@ -38,4 +84,5 @@ services:
       retries: 5
 
 volumes:
-  pgdata:
+  user_pgdata:
+  expense_pgdata:
