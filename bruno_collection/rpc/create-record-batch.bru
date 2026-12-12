@@ -1,0 +1,38 @@
+meta {
+  name: JSON-RPC Create Record Batch
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/rpc
+  body: json
+  auth: bearer
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  [
+    {
+      "jsonrpc": "2.0",
+      "method": "create_record",
+      "params": {
+        "category_id": 1,
+        "amount": 100.0
+      },
+      "id": 1
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "create_record",
+      "params": {
+        "category_id": 1,
+        "amount": 45.5
+      },
+      "id": 2
+    }
+  ]
+}

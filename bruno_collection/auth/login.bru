@@ -5,7 +5,7 @@ meta {
 }
 
 post {
-  url: {{baseUrl}}/login
+  url: {{userBaseUrl}}/login
   body: json
   auth: none
 }
@@ -19,6 +19,6 @@ body:json {
 
 script:post-response {
   if (res.status === 200 && res.body.access_token) {
-    bru.setVar("token", res.body.access_token);
+    bru.setEnvVar("token", res.body.access_token);
   }
 }
